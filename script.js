@@ -19,3 +19,39 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const analytics = getAnalytics(app);
+
+// SALVAR (controle.html)
+function salvar() {
+  db.ref("personagem").set({
+    vidaAtual: document.getElementById("vidaAtual").value,
+    vidaMax: document.getElementById("vidaMax").value,
+    detAtual: document.getElementById("detAtual").value,
+    detMax: document.getElementById("detMax").value
+  });
+}
+
+
+// ATUALIZAR (overlay.html)
+db.ref("personagem").on("value", (snapshot) => {
+  const dados = snapshot.val();
+  if (!dados) return;
+
+  const vidaPercent = (dados.vidaAtual / dados.vidaMax) * 100;
+  const detPercent = (dados.detAtual / dados.detMax) * 100;
+
+  const vidaBarra = document.getElementById("vida-barra");
+  const detBarra = document.getElementById("det-barra");
+
+  if (vidaBarra) {
+    vidaBarra.style.width = vidaPercent + "%";
+    document.getElementById("vida-texto").innerText =
+      dados.vidaAtual + "/" + dados.vidaMax;
+  }
+
+  if (detBarra) {
+    detBarra.style.width = detPercent + "%";
+    document.getElementById("det-texto").innerText =
+      dados.detAtual + "/" + dados.detMax;
+  }
+});
+
