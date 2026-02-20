@@ -20,20 +20,20 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const analytics = getAnalytics(app);
 
-// SALVAR (controle.html)
 function salvar() {
-  db.ref("personagem").set({
+  const dados = {
     vidaAtual: document.getElementById("vidaAtual").value,
     vidaMax: document.getElementById("vidaMax").value,
     detAtual: document.getElementById("detAtual").value,
     detMax: document.getElementById("detMax").value
-  });
+  };
+
+  localStorage.setItem("rpgData", JSON.stringify(dados));
 }
 
+function atualizarOverlay() {
+  const dados = JSON.parse(localStorage.getItem("rpgData"));
 
-// ATUALIZAR (overlay.html)
-db.ref("personagem").on("value", (snapshot) => {
-  const dados = snapshot.val();
   if (!dados) return;
 
   const vidaPercent = (dados.vidaAtual / dados.vidaMax) * 100;
@@ -53,5 +53,8 @@ db.ref("personagem").on("value", (snapshot) => {
     document.getElementById("det-texto").innerText =
       dados.detAtual + "/" + dados.detMax;
   }
-});
+}
+
+setInterval(atualizarOverlay, 200);
+
 
